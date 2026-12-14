@@ -60,57 +60,6 @@
 #               classify_recurrences.R with pair_mode baseline. With this flag
 #               on, con is NOT also populated.
 #
-# ── Headline outputs ──────────────────────────────────────────────────────────
-#   individual_outcomes_stacked_<TRIAL>_<MODE>.png
-#     One bar per (grouped) treatment arm; every patient whose Day-0 sample
-#     was SUCCESSFULLY SEQUENCED (per master_samples.tsv) is placed into
-#     Relapse / Reinfection / Indeterminate / Recurred-unclassifiable /
-#     Did not recur.
-#
-#     IMPORTANT: the D0 denominator is master_samples.tsv, NOT
-#     patient_infection_sequence.tsv's day==0 rows. The latter includes every
-#     enrolled patient with a Day-0 sample RECORDED, regardless of whether
-#     that sample ever produced usable genotype data — this gap can be large
-#     and arm-specific (confirmed case: one OPRA arm lost ~34% of its Day-0
-#     samples to sequencing failure, cross-checked directly against
-#     mhap_filtered.tsv). Only sequenced samples can ever produce an IBD or
-#     Pv3Rs result, so only sequenced samples belong in this denominator.
-#
-#     "Recurred" status itself is still sourced from
-#     patient_infection_sequence.tsv (any day>0 row, sequenced or not) — this
-#     is a clinical fact independent of sequencing success. A patient with a
-#     sequenced D0 who recurred clinically but whose recurrence sample failed
-#     to sequence correctly lands in "Recurred, unclassifiable" (no pair could
-#     ever be built for them), never in "Did not recur".
-#
-#   emoi_spaghetti_by_episode_<TRIAL>.png
-#     eMOI trajectory per individual, x-axis = infection episode index (0=D0,
-#     1=first recurrence, ...) rather than calendar day. Bold line = arm
-#     median, shown only where N>=5 contribute. Panel N = individuals who
-#     actually recurred (>=1 episode beyond D0). Panels forced to a single
-#     row (nrow=1) with square-ish dimensions.
-#
-#   relatedness_relapse_trend_grid_<TRIAL>_<MODE>.png
-#     Three stacked rows, faceted by UNPOOLED treatment arm (deliberately
-#     bypasses arm_group — see bl_raw/con_raw above):
-#       A) Pairwise relatedness (DCiFER r) vs days since D0, coloured by r,
-#          with loess trend + CI ribbon.
-#       B) P(relapse) vs days since D0, coloured by DCiFER r, shaped by eMOI
-#          (monoclonal/polyclonal), with loess trend + CI ribbon.
-#       C) P(relapse) vs days since D0, coloured by discrete classification
-#          (relapse/reinfection/indeterminate), with loess trend + CI ribbon.
-#     Generated once per trial for each of first_rec and all_rec, from
-#     bl_raw/con_raw respectively — NOT reconstructed from a screenshot with
-#     full confidence; verify against the original script if you still have
-#     it anywhere (old commit, backup, different branch), since span,
-#     exact colour-scale title, and a couple of layering choices were
-#     inferred rather than confirmed.
-#
-# NOTE: relapse_connected_dots_first_rec_<TRIAL>.png and
-# relapse_averted_pv3rs_<TRIAL>.png are DISABLED — the functions remain
-# defined below but are not called. Re-enable by uncommenting the two call
-# sites near the end of the script (search "DISABLED").
-#
 # ── Example ───────────────────────────────────────────────────────────────────
 #   BASE=/path/to/your/analysis
 #
@@ -386,10 +335,7 @@ if (first_rec_as_baseline == "on") {
   con <- if (pair_mode %in% c("consecutive", "both")) load_mode(fp_con, "consecutive") else NULL
 }
 
-# ── Unpooled snapshots — MUST be taken before apply_arm_group() mutates
-# treatment_arm in place. Used exclusively by plot_relatedness_relapse_trend_grid(),
-# which is required to show every original arm separately regardless of
-# whatever arm_group pooling is requested for the rest of this run's figures.
+
 bl_raw  <- bl
 con_raw <- con
 
@@ -1262,13 +1208,6 @@ plot_dcifer_by_arm_overlap <- function(df, mode_label, fname) {
 #   B) P(relapse) vs days since D0, coloured by DCiFER r, shaped by eMOI
 #   C) P(relapse) vs days since D0, coloured by discrete classification
 #
-# Faceted by UNPOOLED treatment_arm on purpose — call this with bl_raw/con_raw,
-# never bl/con, so arm_group pooling never touches this figure regardless of
-# what's passed on the CLI for everything else.
-#
-# Reconstructed from a screenshot, not the original source — flagged
-# uncertainties: exact loess span, Row A's colour-scale legend title, and
-# Row C's point layering. Verify against the real script if you locate it.
 # =============================================================================
 plot_relatedness_relapse_trend_grid <- function(df, trial_up, mode_label) {
   if (!requireNamespace("patchwork", quietly = TRUE)) {
