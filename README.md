@@ -23,7 +23,7 @@ Example of pipeline usage on Ethiopian data from IMPROV and OPRA radical cure cl
 
 ![Workflow Part 2](docs/images/Figure-1-part-2.png)
 
-### Directory overview:
+### Directory structure:
 ```
   metadata.tsv                      ──┐
   mhap_effective_COI_summary.tsv    ──┤  Step 1: vivaxrec standardize
