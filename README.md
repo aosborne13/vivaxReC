@@ -18,12 +18,12 @@ Please refer to the original publications and documentation for for full methodo
 Example of pipeline usage on Ethiopian data from IMPROV and OPRA radical cure clinical trials - [Pre-Print](https://www.biorxiv.org/content/10.64898/2026.11.12.765293v1).
 
 ## Pipeline overview
-**Workflow:**
+### Workflow:
 ![Workflow Part 1](docs/images/Figure-1-part-1.png)
 
 ![Workflow Part 2](docs/images/Figure-1-part-2.png)
 
-**Directory overview:**
+### Directory overview:
 ```
   metadata.tsv                      ──┐
   mhap_effective_COI_summary.tsv    ──┤  Step 1: vivaxrec standardize
